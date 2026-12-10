@@ -347,6 +347,22 @@ class IRITest(unittest.TestCase):
         assert (URLObject.from_iri(u('https://\xe9xample.com:80/')) ==
                 'https://xn--xample-9ua.com:80/')
 
+    def test_auth_is_preserved_when_encoding_hostname(self):
+        assert (URLObject.from_iri(u('https://user:pass@\xe9xample.com/p\xe5th')) ==
+                'https://user:pass@xn--xample-9ua.com/p%C3%A5th')
+
+    def test_auth_and_port_are_preserved_when_encoding_hostname(self):
+        assert (URLObject.from_iri(u('https://user:pass@\xe9xample.com:443/')) ==
+                'https://user:pass@xn--xample-9ua.com:443/')
+
+    def test_ipv6_hostname_is_preserved(self):
+        assert (URLObject.from_iri(u('https://[::1]:8080/p\xe5th')) ==
+                'https://[::1]:8080/p%C3%A5th')
+
+    def test_ipv6_hostname_with_auth_is_preserved(self):
+        assert (URLObject.from_iri(u('https://user:pass@[::1]:8080/p\xe5th')) ==
+                'https://user:pass@[::1]:8080/p%C3%A5th')
+
     def test_encode_path(self):
         assert (URLObject.from_iri(u('https://example.com/p\xe5th/path2')) ==
                 'https://example.com/p%C3%A5th/path2')
