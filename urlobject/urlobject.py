@@ -5,6 +5,29 @@ from .ports import DEFAULT_PORTS
 from .query_string import QueryString
 from .six import text_type, u
 
+
+def _encode_netloc(netloc):
+    """IDNA-encode the host part of a netloc, preserving auth and port."""
+    userinfo, at, hostport = netloc.rpartition('@')
+    if not at:
+        userinfo = ''
+    if hostport.startswith('['):
+        end = hostport.find(']')
+        if end == -1:
+            host, rest = hostport, ''
+        else:
+            host, rest = hostport[:end + 1], hostport[end + 1:]
+    else:
+        host, colon, port = hostport.rpartition(':')
+        if colon and port.isdigit():
+            rest = colon + port
+        else:
+            host, rest = hostport, ''
+    if host and not host.startswith('['):
+        host = host.encode('idna').decode('ascii')
+    return (userinfo + '@' if at else '') + host + rest
+
+
 class URLObject(text_type):
 
     """
@@ -58,9 +81,9 @@ class URLObject(text_type):
         https://xn--xample-9ua.com/p%C3%A5th
         """
         # This code approximates Section 3.1 of RFC 3987, using the option of
-        # encoding the netloc with IDNA.
+        # encoding the host with IDNA.
         split = urlparse.urlsplit(iri)
-        netloc = split.netloc.encode('idna').decode('ascii')
+        netloc = _encode_netloc(split.netloc)
         path = path_encode(split.path.encode('utf-8'), safe='/%;')
         query = path_encode(split.query.encode('utf-8'), safe='=&%')
         fragment = path_encode(split.fragment.encode('utf-8'), safe='%')

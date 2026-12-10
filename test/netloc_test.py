@@ -108,3 +108,9 @@ class NetlocTest(unittest.TestCase):
 
     def test_without_port_removes_port(self):
         assert Netloc('github.com:443').without_port() == 'github.com'
+
+    def test_ipv6_hostname_is_bracketed_when_rebuilt(self):
+        assert Netloc('[::1]:8080').without_port() == '[::1]'
+        assert Netloc('[::1]:8080').with_username('u') == 'u@[::1]:8080'
+        assert Netloc('[::1]:8080').with_port(9090) == '[::1]:9090'
+        assert Netloc('[fe80::1%25eth0]:8080').without_port() == '[fe80::1%25eth0]'
