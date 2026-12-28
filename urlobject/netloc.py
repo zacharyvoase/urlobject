@@ -25,6 +25,8 @@ class Netloc(str):
         port_string = ''
         if port is not None:
             port_string = ':%d' % port
+        if hostname and ':' in hostname and not hostname.startswith('['):
+            hostname = '[%s]' % hostname
         return cls(auth_string + hostname + port_string)
 
     @property
