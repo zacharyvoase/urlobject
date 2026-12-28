@@ -14,4 +14,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv run --isolated --no-project -p ${{ matrix.python }} --with pytest --with . python -m pytest -W error test
+      - run: uv run --isolated --no-project -p ${{ matrix.python }} --with pytest --with hypothesis --with . python -m pytest -W error test

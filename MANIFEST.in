@@ -3,3 +3,4 @@ include doc/*
 include test/*.py
 include tox.ini
 include UNLICENSE
+include SECURITY.md

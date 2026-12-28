@@ -66,8 +66,21 @@ Changes in 3.1.0
   are still escaped.
 - ``with_fragment()`` no longer escapes ``/`` and ``?``.
 - ``with_username()``, ``with_password()`` and ``with_auth()`` escape
-  ``@``, ``:`` and the other netloc delimiters, so they can no longer change
-  the hostname of a URL.
+  ``@``, ``:``, ``\`` and the other netloc delimiters (and control
+  characters), so they can no longer change the hostname of a URL.
+- **Input validation.** Methods which take raw URL components
+  (``with_scheme()``, ``with_netloc()``, ``with_hostname()``, ``with_path()``,
+  ``with_query()``) now raise ``ValueError`` if given ASCII control
+  characters such as CR and LF, which previously allowed header injection.
+  ``with_hostname()`` and ``with_netloc()`` reject values which would change
+  the structure of the URL (such as ``evil.com#`` or ``evil.com/@good.com``),
+  ``with_scheme()`` rejects invalid schemes, and ``with_port()`` rejects
+  ports outside 0-65535. See ``SECURITY.md``.
+- ``from_iri()`` raises ``ValueError`` consistently when a hostname can't be
+  IDNA-encoded (previously the exception type varied by Python version).
+- ``URLPath.relative()`` no longer doubles a leading ``//`` in its result.
+- Property-based tests (using Hypothesis) check that every ``with_*()``
+  method round-trips and never changes any other part of the URL.
 - Fix crashes when modifying a netloc with no hostname, and when inspecting
   an empty path.
 - Passing ``None`` inside a list value to ``add_query_param()`` adds a

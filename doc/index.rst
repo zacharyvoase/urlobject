@@ -1,7 +1,14 @@
-URLObject 2
+URLObject 3
 ===========
 
-|Build Status|
+.. note::
+
+    **This project is no longer maintained, and the repository has been
+    archived.** 3.1.0 is the final release, and no further fixes (including
+    security fixes) will be made. It has no dependencies and supports Python
+    3.8 to 3.15, so it should keep working for a long while, but consider
+    `yarl <https://github.com/aio-libs/yarl>`__ or `hyperlink
+    <https://github.com/python-hyper/hyperlink>`__ for new projects.
 
 **URLObject** is a utility class for manipulating URLs. The latest incarnation of
 this library builds upon the ideas of its predecessor, but aims for a clearer
@@ -16,7 +23,7 @@ documentation <api>`.
 Installation
 ------------
 
-Install using ``pip`` from `pypi <http://pypi.python.org/pypi/URLObject>`__.
+Install using ``pip`` from `pypi <https://pypi.org/project/URLObject/>`__.
 There are no dependencies, and the package is pure Python.
 
 .. code:: bash
@@ -73,7 +80,3 @@ Indices and tables
 * :ref:`genindex`
 * :ref:`modindex`
 * :ref:`search`
-
-
-.. |Build Status| image:: https://secure.travis-ci.org/zacharyvoase/urlobject.png?branch=master
-   :target: http://travis-ci.org/zacharyvoase/urlobject

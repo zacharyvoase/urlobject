@@ -1,16 +1,19 @@
+import re
 from urllib import parse as urlparse
+
+from ._checks import check_hostname, check_port
 
 
 def _escape_delimiters(value, delimiters):
     """
-    Percent-encode netloc delimiter characters in a username or password.
+    Percent-encode netloc delimiters and control characters in userinfo.
 
     Only the characters that would otherwise change how the netloc is parsed
-    are encoded, so values which are already percent-encoded are left alone.
+    (or that are never valid in a URL) are encoded, so values which are
+    already percent-encoded are left alone.
     """
-    for char in delimiters:
-        value = value.replace(char, '%%%02X' % ord(char))
-    return value
+    pattern = '[%s\\x00-\\x1f\\x7f]' % re.escape(delimiters)
+    return re.sub(pattern, lambda m: '%%%02X' % ord(m.group()), value)
 
 
 class Netloc(str):
@@ -30,9 +33,9 @@ class Netloc(str):
         """Put together a :class:`Netloc` from its constituent parts."""
         auth_string = ''
         if username:
-            auth_string = _escape_delimiters(username, '@:/?#[]')
+            auth_string = _escape_delimiters(username, '@:/?#[]\\')
             if password:
-                auth_string += ':' + _escape_delimiters(password, '@/?#[]')
+                auth_string += ':' + _escape_delimiters(password, '@/?#[]\\')
             auth_string += '@'
         port_string = ''
         if port is not None:
@@ -50,7 +53,12 @@ class Netloc(str):
         return self.__urlsplit.username
 
     def with_username(self, username):
-        """Replace or add a username to this netloc."""
+        """
+        Replace or add a username to this netloc.
+
+        Characters which would change the structure of the netloc (such as
+        ``@`` and ``:``) are percent-encoded.
+        """
         return self.__replace(username=username)
 
     def without_username(self):
@@ -100,8 +108,14 @@ class Netloc(str):
         return self.__urlsplit.hostname
 
     def with_hostname(self, hostname):
-        """Replace the hostname on this netloc."""
-        return self.__replace(hostname=hostname)
+        """
+        Replace the hostname on this netloc.
+
+        IPv6 addresses may be given with or without brackets. Raises
+        ``ValueError`` if the hostname contains characters which would change
+        the structure of the netloc (such as ``/``, ``@`` or whitespace).
+        """
+        return self.__replace(hostname=check_hostname(hostname))
 
     @property
     def port(self):
@@ -109,8 +123,12 @@ class Netloc(str):
         return self.__urlsplit.port
 
     def with_port(self, port):
-        """Replace or add a port number to this netloc."""
-        return self.__replace(port=port)
+        """
+        Replace or add a port number to this netloc.
+
+        Raises ``ValueError`` if the port is outside the range 0-65535.
+        """
+        return self.__replace(port=check_port(port))
 
     def without_port(self):
         """Remove any port number from this netloc."""

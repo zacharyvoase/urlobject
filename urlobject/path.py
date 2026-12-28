@@ -110,6 +110,14 @@ class URLPath(str):
             >>> URLPath('/a/b/c').relative('../d')
             URLPath('/a/d')
         """
+        if self.is_absolute:
+            # Resolve against a placeholder authority; resolving against a
+            # bare path makes urljoin() prefix results beginning with '//'
+            # with another '//', so they aren't mistaken for a netloc.
+            prefix = 'http://placeholder'
+            joined = urlparse.urljoin(prefix + self, rel_path)
+            if joined.startswith(prefix + '/'):
+                return type(self)(joined[len(prefix):])
         return type(self)(urlparse.urljoin(self, rel_path))
 
     def add_segment(self, segment):

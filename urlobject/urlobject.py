@@ -1,5 +1,6 @@
 from urllib import parse as urlparse
 
+from ._checks import check_netloc, check_no_control_chars, check_scheme
 from .netloc import Netloc
 from .path import URLPath, path_encode, path_decode
 from .ports import DEFAULT_PORTS
@@ -36,7 +37,12 @@ def _encode_netloc(netloc):
         else:
             host, rest = hostport, ''
     if host and not host.startswith('['):
-        host = host.encode('idna').decode('ascii')
+        try:
+            host = host.encode('idna').decode('ascii')
+        except UnicodeError as exc:
+            # The exact exception and message vary between Python versions.
+            raise ValueError('Invalid hostname in IRI: %r (%s)'
+                             % (host, exc)) from None
     return (userinfo + '@' if at else '') + host + rest
 
 
@@ -65,6 +71,13 @@ class URLObject(str):
     have a ``without_*`` method for removing them altogether. The query string
     and path also have a variety of methods for doing more fine-grained
     inspection and manipulation.
+
+    Methods which take a raw (already-encoded) URL component, such as
+    :meth:`.with_path` and :meth:`.with_query`, raise ``ValueError`` if it
+    contains ASCII control characters (including CR and LF), or would change
+    the structure of the URL. Methods which take decoded values, such as
+    :meth:`.add_path_segment` and :meth:`.add_query_param`, encode them
+    instead.
     """
 
     def __repr__(self):
@@ -82,7 +95,9 @@ class URLObject(str):
         The domain name will be encoded as per IDNA, and the whole IRI will be
         encoded to UTF-8 and URL-escaped, as per RFC 3987. The IRI is not
         checked for conformance with the IRI specification, so this may still
-        accept invalid IRIs and produce invalid URLs.
+        accept invalid IRIs and produce invalid URLs. A ``ValueError`` is
+        raised if the hostname cannot be IDNA-encoded (for example, if a
+        label is longer than 63 characters).
 
         Beyond the IRI encoding rules, this also URL-quotes any characters
         which are not allowed in a URL, so that a space character is replaced
@@ -151,7 +166,7 @@ class URLObject(str):
         >>> print(URLObject("http://www.google.com/a/b/c").with_netloc("www.amazon.com"))
         http://www.amazon.com/a/b/c
         """
-        return self.__replace(netloc=netloc)
+        return self.__replace(netloc=check_netloc(netloc))
 
     @property
     def username(self):
@@ -599,21 +614,25 @@ class URLObject(str):
         if other.scheme:
             return other
         elif other.netloc:
-            return other.with_scheme(self.scheme)
+            return other.__replace(scheme=self.scheme)
         elif other.path:
-            return other.with_scheme(self.scheme).with_netloc(self.netloc) \
-                    .with_path(self.path.relative(other.path))
+            return other.__replace(scheme=self.scheme, netloc=self.netloc,
+                                   path=self.path.relative(other.path))
         elif other.query:
-            return other.with_scheme(self.scheme).with_netloc(self.netloc) \
-                    .with_path(self.path)
+            return other.__replace(scheme=self.scheme, netloc=self.netloc,
+                                   path=self.path)
         elif other.fragment:
-            return other.with_scheme(self.scheme).with_netloc(self.netloc) \
-                    .with_path(self.path).with_query(self.query)
+            return other.__replace(scheme=self.scheme, netloc=self.netloc,
+                                   path=self.path, query=self.query)
         # Empty string just removes fragment; it's treated as a path meaning
         # 'the current location'.
         return self.without_fragment()
 
     def __replace(self, **replace):
         """Replace a field in the ``urlparse.SplitResult`` for this URL."""
+        if 'scheme' in replace:
+            check_scheme(replace['scheme'])
+        for component, value in replace.items():
+            check_no_control_chars(value, component.capitalize())
         return type(self)(urlparse.urlunsplit(
             urlparse.urlsplit(self)._replace(**replace)))
