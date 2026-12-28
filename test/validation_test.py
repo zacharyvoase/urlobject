@@ -99,6 +99,7 @@ def test_netloc_methods_validate_too():
 @pytest.mark.parametrize('iri', [
     'http://' + '\xe9' * 64 + '.com/',
     'http://a..b\xe9/',
+    'http://\ufc5e/',  # IDNA 2003 maps this to a space, found by fuzzing.
 ])
 def test_from_iri_raises_value_error_for_bad_hostnames(iri):
     with pytest.raises(ValueError, match='Invalid hostname in IRI'):

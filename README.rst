@@ -77,7 +77,9 @@ Changes in 3.1.0
   ``with_scheme()`` rejects invalid schemes, and ``with_port()`` rejects
   ports outside 0-65535. See ``SECURITY.md``.
 - ``from_iri()`` raises ``ValueError`` consistently when a hostname can't be
-  IDNA-encoded (previously the exception type varied by Python version).
+  IDNA-encoded (previously the exception type varied by Python version), or
+  when Python's IDNA codec would produce an invalid hostname (some Unicode
+  characters are normalized to a space, for example).
 - ``URLPath.relative()`` no longer doubles a leading ``//`` in its result.
 - Property-based tests (using Hypothesis) check that every ``with_*()``
   method round-trips and never changes any other part of the URL.

@@ -1,3 +1,4 @@
+import re
 from urllib import parse as urlparse
 
 from ._checks import check_netloc, check_no_control_chars, check_scheme
@@ -13,6 +14,7 @@ _SUB_DELIMS = "!$&'()*+,;="
 _USERINFO_SAFE = _SUB_DELIMS + ':'
 _PATH_SAFE = _SUB_DELIMS + ':@/'
 _QUERY_SAFE = _FRAGMENT_SAFE = _PATH_SAFE + '?'
+_INVALID_ENCODED_HOST = re.compile(r'[^A-Za-z0-9\-._~!$&\'()*+,;=%]')
 
 
 def _encode_netloc(netloc):
@@ -43,6 +45,11 @@ def _encode_netloc(netloc):
             # The exact exception and message vary between Python versions.
             raise ValueError('Invalid hostname in IRI: %r (%s)'
                              % (host, exc)) from None
+        # Python's IDNA 2003 codec can map some characters to ASCII which is
+        # not valid in a hostname (e.g. U+FC5E becomes a space).
+        if _INVALID_ENCODED_HOST.search(host):
+            raise ValueError('Invalid hostname in IRI: %r encodes to %r'
+                             % (hostport, host))
     return (userinfo + '@' if at else '') + host + rest
 
 
