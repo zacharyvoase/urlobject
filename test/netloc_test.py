@@ -114,3 +114,15 @@ class NetlocTest(unittest.TestCase):
         assert Netloc('[::1]:8080').with_username('u') == 'u@[::1]:8080'
         assert Netloc('[::1]:8080').with_port(9090) == '[::1]:9090'
         assert Netloc('[fe80::1%25eth0]:8080').without_port() == '[fe80::1%25eth0]'
+
+    def test_netloc_without_hostname_can_be_rebuilt(self):
+        assert Netloc('').with_port(80) == ':80'
+        assert Netloc('').with_username('u') == 'u@'
+
+    def test_auth_delimiters_are_escaped_so_hostname_is_unchanged(self):
+        netloc = Netloc('example.com').with_auth('a@b:c', 'p@ss/w?rd#')
+        assert netloc == 'a%40b%3Ac:p%40ss%2Fw%3Frd%23@example.com'
+        assert netloc.hostname == 'example.com'
+
+    def test_already_escaped_auth_is_not_double_escaped(self):
+        assert Netloc('a%40b@example.com').with_port(80) == 'a%40b@example.com:80'

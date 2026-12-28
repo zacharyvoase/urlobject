@@ -6,11 +6,23 @@ from .ports import DEFAULT_PORTS
 from .query_string import QueryString
 
 
+# Characters RFC 3986 permits unescaped in each URL component, beyond the
+# unreserved set that urllib.parse.quote() never escapes.
+_SUB_DELIMS = "!$&'()*+,;="
+_USERINFO_SAFE = _SUB_DELIMS + ':'
+_PATH_SAFE = _SUB_DELIMS + ':@/'
+_QUERY_SAFE = _FRAGMENT_SAFE = _PATH_SAFE + '?'
+
+
 def _encode_netloc(netloc):
-    """IDNA-encode the host part of a netloc, preserving auth and port."""
+    """
+    Encode the netloc of an IRI for use in a URI.
+
+    The host is IDNA-encoded and the userinfo is percent-encoded as UTF-8;
+    the port (and any IPv6 literal) are passed through unchanged.
+    """
     userinfo, at, hostport = netloc.rpartition('@')
-    if not at:
-        userinfo = ''
+    userinfo = path_encode(userinfo, safe=_USERINFO_SAFE + '%') if at else ''
     if hostport.startswith('['):
         end = hostport.find(']')
         if end == -1:
@@ -72,10 +84,13 @@ class URLObject(str):
         checked for conformance with the IRI specification, so this may still
         accept invalid IRIs and produce invalid URLs.
 
-        Beyond the IRI encoding rules, this also URL-quotes all special
-        characters, so that a space character is replaced by %20, for example.
-        The % character is *not* quoted, because users often copy/paste
-        addresses that are already quoted, and we should not double-quote it.
+        Beyond the IRI encoding rules, this also URL-quotes any characters
+        which are not allowed in a URL, so that a space character is replaced
+        by %20, for example. Reserved characters which are allowed (such as
+        ``/``, ``?``, ``+`` and ``&``) are left alone, so their meaning is
+        preserved. The % character is *not* quoted, because users often
+        copy/paste addresses that are already quoted, and we should not
+        double-quote it.
 
         >>> print(URLObject.from_iri('https://\xe9xample.com/p\xe5th'))
         https://xn--xample-9ua.com/p%C3%A5th
@@ -84,9 +99,10 @@ class URLObject(str):
         # encoding the host with IDNA.
         split = urlparse.urlsplit(iri)
         netloc = _encode_netloc(split.netloc)
-        path = path_encode(split.path.encode('utf-8'), safe='/%;')
-        query = path_encode(split.query.encode('utf-8'), safe='=&%')
-        fragment = path_encode(split.fragment.encode('utf-8'), safe='%')
+        # '%' is kept so that existing escapes are not double-encoded.
+        path = path_encode(split.path, safe=_PATH_SAFE + '%')
+        query = path_encode(split.query, safe=_QUERY_SAFE + '%')
+        fragment = path_encode(split.fragment, safe=_FRAGMENT_SAFE + '%')
         new_components = split._replace(netloc=netloc,
                                         path=path,
                                         query=query,
@@ -554,7 +570,7 @@ class URLObject(str):
         >>> print(URLObject("http://www.google.com/a/b/c#fragment").with_fragment("new_fragment"))
         http://www.google.com/a/b/c#new_fragment
         """
-        return self.__replace(fragment=path_encode(fragment))
+        return self.__replace(fragment=path_encode(fragment, safe=_FRAGMENT_SAFE))
 
     def without_fragment(self):
         """

@@ -1,6 +1,18 @@
 from urllib import parse as urlparse
 
 
+def _escape_delimiters(value, delimiters):
+    """
+    Percent-encode netloc delimiter characters in a username or password.
+
+    Only the characters that would otherwise change how the netloc is parsed
+    are encoded, so values which are already percent-encoded are left alone.
+    """
+    for char in delimiters:
+        value = value.replace(char, '%%%02X' % ord(char))
+    return value
+
+
 class Netloc(str):
 
     """
@@ -18,14 +30,17 @@ class Netloc(str):
         """Put together a :class:`Netloc` from its constituent parts."""
         auth_string = ''
         if username:
-            auth_string = username
+            auth_string = _escape_delimiters(username, '@:/?#[]')
             if password:
-                auth_string += ':' + password
+                auth_string += ':' + _escape_delimiters(password, '@/?#[]')
             auth_string += '@'
         port_string = ''
         if port is not None:
             port_string = ':%d' % port
-        if hostname and ':' in hostname and not hostname.startswith('['):
+        if hostname is None:
+            hostname = ''
+        # urlsplit() strips the brackets from IPv6 literals; put them back.
+        if ':' in hostname and not hostname.startswith('['):
             hostname = '[%s]' % hostname
         return cls(auth_string + hostname + port_string)
 

@@ -180,3 +180,9 @@ class QueryStringTest(unittest.TestCase):
     def test_del_param_value_removes_the_specified_value_only(self):
         s = QueryString('abc=123&abc=456&def=789')
         assert s.del_param_value('abc', '456') == 'abc=123&def=789'
+
+    def test_add_param_list_with_none_adds_bare_param(self):
+        assert QueryString('').add_param('a', ['x', None]) == 'a=x&a'
+
+    def test_list_replaces_invalid_utf_8(self):
+        assert QueryString('s=glaci%E8re').list == [('s', 'glaci\ufffdre')]

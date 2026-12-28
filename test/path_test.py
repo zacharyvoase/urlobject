@@ -96,3 +96,7 @@ class URLPathTest(unittest.TestCase):
 
     def test_add_does_not_encode_slash_characters(self):
         assert URLPath('/a/b/c').add('d/e') == '/a/b/c/d/e'
+
+    def test_empty_path_is_relative(self):
+        assert URLPath('').is_relative
+        assert not URLPath('').is_absolute

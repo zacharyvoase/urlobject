@@ -24,6 +24,11 @@ class URLObjectTest(unittest.TestCase):
     def test_urlobject_preserves_the_hash_of_the_original_string(self):
         assert hash(URLObject(self.url_string)) == hash(self.url_string)
 
+    def test_calling_str_on_a_urlobject_returns_a_normal_string(self):
+        url = URLObject(self.url_string)
+        # Normally `type(x) is Y` is a bad idea, but it's exactly what we want.
+        assert type(str(url)) is str
+        assert str(url) == self.url_string
 
 
 class SphinxDoctestsTest(unittest.TestCase):
@@ -383,3 +388,42 @@ class IRITest(unittest.TestCase):
     def test_quote_other_special_characters(self):
         assert (URLObject.from_iri('https://example.com/foo bar/') ==
             'https://example.com/foo%20bar/')
+
+    def test_non_ascii_userinfo_is_percent_encoded(self):
+        assert (URLObject.from_iri('https://j\xf6s\xe9@\xe9xample.com/') ==
+                'https://j%C3%B6s%C3%A9@xn--xample-9ua.com/')
+
+    def test_reserved_characters_are_not_quoted(self):
+        assert (URLObject.from_iri("https://example.com/a:b@c!$'()*+,;=/d?q=a+b&r=c/d:e?#/route?x=1") ==
+                "https://example.com/a:b@c!$'()*+,;=/d?q=a+b&r=c/d:e?#/route?x=1")
+
+    def test_characters_not_allowed_in_urls_are_quoted(self):
+        assert (URLObject.from_iri('https://example.com/a"b<c>?d{e}|f#g^h`i') ==
+                'https://example.com/a%22b%3Cc%3E?d%7Be%7D%7Cf#g%5Eh%60i')
+
+
+class IPv6Test(unittest.TestCase):
+
+    def test_netloc_modifications_keep_brackets(self):
+        url = URLObject('http://user@[::1]:8080/x')
+        assert url.without_port() == 'http://user@[::1]/x'
+        assert url.with_port(9090) == 'http://user@[::1]:9090/x'
+        assert url.without_auth() == 'http://[::1]:8080/x'
+        assert url.with_hostname('::2') == 'http://user@[::2]:8080/x'
+        assert url.without_port().hostname == '::1'
+
+
+class EmptyPathTest(unittest.TestCase):
+
+    def test_path_less_url_can_be_inspected(self):
+        url = URLObject('http://example.com')
+        assert not url.path.is_absolute
+        assert url.with_port(80) == 'http://example.com:80'
+
+
+class FragmentTest(unittest.TestCase):
+
+    def test_with_fragment_keeps_allowed_characters(self):
+        url = URLObject('http://example.com/').with_fragment('/route?x=1 y')
+        assert url == 'http://example.com/#/route?x=1%20y'
+        assert url.fragment == '/route?x=1 y'

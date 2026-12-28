@@ -50,7 +50,10 @@ class QueryString(str):
             parameter = qs_encode(name)
         elif not isinstance(value, str) and hasattr(value, '__iter__'):
             # value is a list or tuple
-            parameter = '&'.join([qs_encode(name) + '=' + qs_encode(val) for val in value])
+            parameter = '&'.join(
+                qs_encode(name) if val is None
+                else qs_encode(name) + '=' + qs_encode(val)
+                for val in value)
         else:
             parameter = qs_encode(name) + '=' + qs_encode(value)
         if self:

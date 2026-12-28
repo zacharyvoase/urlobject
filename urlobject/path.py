@@ -85,7 +85,7 @@ class URLPath(str):
             >>> URLPath('/a/b/c').is_relative
             False
         """
-        return self[0] != '/'
+        return not self.startswith('/')
 
     @property
     def is_absolute(self):
@@ -97,7 +97,7 @@ class URLPath(str):
             >>> URLPath('/a/b/c').is_absolute
             True
         """
-        return self[0] == '/'
+        return self.startswith('/')
 
     def relative(self, rel_path):
         """
