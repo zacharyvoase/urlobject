@@ -1,6 +1,9 @@
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+# flit_core is small, has no dependencies and supports every Python this
+# package does. The upper bound protects source builds from future breaking
+# changes, as flit recommends.
+requires = ["flit_core>=3.12,<5"]
+build-backend = "flit_core.buildapi"
 
 [project]
 name = "URLObject"
@@ -36,5 +39,9 @@ email = "zack@meat.io"
 Homepage = "https://github.com/zacharyvoase/urlobject"
 Documentation = "https://urlobject.readthedocs.io/"
 
-[tool.setuptools]
-packages = ["urlobject"]
+[tool.flit.module]
+name = "urlobject"
+
+[tool.flit.sdist]
+include = ["doc/", "test/", "tox.ini", "SECURITY.md", ".coveragerc"]
+exclude = ["doc/.build"]
