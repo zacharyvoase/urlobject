@@ -1,29 +1,40 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "URLObject"
-version = "3.0.0"
+version = "3.1.0"
 description = "A utility class for manipulating URLs."
-keywords = ["URLObject",]
+keywords = ["URLObject", "url", "uri", "iri"]
 readme = "README.rst"
+requires-python = ">=3.8"
+license = "Unlicense"
+license-files = ["UNLICENSE"]
 
-classifiers = [ "Development Status :: 5 - Production/Stable",
+classifiers = [ "Development Status :: 7 - Inactive",
                 "Intended Audience :: Developers",
-                "License :: Public Domain",
                 "Programming Language :: Python",
                 "Programming Language :: Python :: 3",
+                "Programming Language :: Python :: 3 :: Only",
                 "Programming Language :: Python :: 3.8",
                 "Programming Language :: Python :: 3.9",
                 "Programming Language :: Python :: 3.10",
                 "Programming Language :: Python :: 3.11",
                 "Programming Language :: Python :: 3.12",
-                "Programming Language :: Python :: 3.13"]
+                "Programming Language :: Python :: 3.13",
+                "Programming Language :: Python :: 3.14",
+                "Programming Language :: Python :: 3.15",
+                "Programming Language :: Python :: Free Threading :: 3 - Stable",
+                "Topic :: Internet :: WWW/HTTP" ]
 
 [[project.authors]]
 name = "Zachary Voase"
 email = "zack@meat.io"
 
 [project.urls]
-Homepage = "http://github.com/zacharyvoase/urlobject"
+Homepage = "https://github.com/zacharyvoase/urlobject"
+Documentation = "https://urlobject.readthedocs.io/"
+
+[tool.setuptools]
+packages = ["urlobject"]

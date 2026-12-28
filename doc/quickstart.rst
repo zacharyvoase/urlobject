@@ -10,9 +10,8 @@ Quickstart
     >>> from urlobject import URLObject
 
 Create a URLObject with a string representing a URL.
-:class:`~urlobject.URLObject` is a regular subclass of ``unicode`` (or ``str``
-if you're using Python 3), it just has several properties and methods which
-make it easier to manipulate URLs. All the basic slots from urlsplit are there:
+:class:`~urlobject.URLObject` is a regular subclass of ``str``, it just has
+several properties and methods which make it easier to manipulate URLs. All the basic slots from urlsplit are there:
 
     >>> url = URLObject("https://github.com/zacharyvoase/urlobject?spam=eggs#foo")
     >>> print(url)
@@ -37,7 +36,7 @@ make it easier to manipulate URLs. All the basic slots from urlsplit are there:
     foo
 
 You can replace any of these slots using a ``with_*()`` method. Remember that,
-because ``unicode`` (and therefore :class:`~urlobject.URLObject`) is immutable,
+because ``str`` (and therefore :class:`~urlobject.URLObject`) is immutable,
 these methods all return new URLs:
 
     >>> print(url.with_scheme('http'))
@@ -147,9 +146,9 @@ return a *new* ``QueryString`` instance, unattached to the original URL:
     >>> print(url.query.set_param('spam', 'ham'))
     spam=ham
     >>> print(url.query.add_params({'spam': 'ham', 'foo': 'bar'}))
-    spam=eggs&foo=bar&spam=ham
+    spam=eggs&spam=ham&foo=bar
     >>> print(url.query.set_params({'spam': 'ham', 'foo': 'bar'}))
-    foo=bar&spam=ham
+    spam=ham&foo=bar
 
 Delete parameters with ``del_param()`` and ``del_params()``. These will remove
 any and all appearances of the requested parameter name from the query string,

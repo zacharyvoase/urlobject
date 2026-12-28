@@ -1,5 +1,5 @@
-import platform
 import doctest
+import os
 import unittest
 
 from pytest import raises
@@ -36,13 +36,17 @@ class SphinxDoctestsTest(unittest.TestCase):
     def test__doctest(self):
         result = doctest.testmod(urlobject_module,
                                  extraglobs={'dictsort': dictsort})
-        if platform.python_version() < '3.2':
-            # Don't run doctests on pre-3.2.
-            return
         failed = result.failed
         attempted = result.attempted
         self.assertTrue(attempted > 0, "No doctests were found")
         self.assertEqual(failed, 0, "There are failed doctests")
+
+    def test_quickstart_doctest(self):
+        quickstart = os.path.join(os.path.dirname(__file__), os.pardir,
+                                  'doc', 'quickstart.rst')
+        result = doctest.testfile(quickstart, module_relative=False)
+        self.assertTrue(result.attempted > 0, "No doctests were found")
+        self.assertEqual(result.failed, 0, "There are failed doctests")
 
 
 class URLObjectRelativeTest(unittest.TestCase):

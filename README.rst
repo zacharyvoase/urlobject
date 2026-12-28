@@ -1,7 +1,17 @@
 URLObject 3
 ===========
 
-|PyPI| |Build Status| |Coverage Report| |Python Versions|
+|PyPI| |Build Status| |Python Versions|
+
+.. note::
+
+    **This project is no longer maintained, and the repository has been
+    archived.** 3.1.0 is the final release. It works on Python 3.8 to 3.15
+    (including free-threaded builds) and has no dependencies, so it should
+    keep working for a long while. If you need a maintained alternative,
+    `yarl <https://github.com/aio-libs/yarl>`__ and
+    `hyperlink <https://github.com/python-hyper/hyperlink>`__ cover similar
+    ground. You are welcome to fork it: it's in the public domain.
 
 ``URLObject`` is a utility class for manipulating URLs. The latest
 incarnation of this library builds upon the ideas of its predecessor,
@@ -22,8 +32,46 @@ Quickstart
 ----------
 
 Check out the
-`quickstart <https://urlobject.readthedocs.org/en/latest/quickstart.html>`__
+`quickstart <https://urlobject.readthedocs.io/en/latest/quickstart.html>`__
 on ReadTheDocs to get started.
+
+Standards compliance
+--------------------
+
+URLObject is a thin layer over Python's ``urllib.parse``, and inherits its
+parsing behaviour, which broadly follows `RFC 3986
+<https://www.rfc-editor.org/rfc/rfc3986>`__. Relative URL resolution
+(``URLObject.relative()``) matches all the normal and abnormal examples in
+section 5.4 of RFC 3986. ``URLObject.from_iri()`` approximates section 3.1 of
+`RFC 3987 <https://www.rfc-editor.org/rfc/rfc3987>`__, using Python's built-in
+IDNA 2003 codec for hostnames. URLObject does not validate URLs, and query
+strings are handled using the ``application/x-www-form-urlencoded``
+conventions (``+`` for space; ``&`` or ``;`` as separators) rather than any
+formal standard.
+
+Changes in 3.1.0
+----------------
+
+- Support Python 3.8 to 3.15, including free-threaded builds. Python 2
+  support and the bundled copy of ``six`` have been removed.
+- Fix netloc-modifying methods (``with_port()``, ``without_port()``,
+  ``with_auth()`` and so on) on URLs with IPv6 hosts, which previously
+  raised ``ValueError`` or produced a broken URL (#48).
+- ``from_iri()`` now IDNA-encodes only the host, so credentials are no
+  longer mangled into the hostname (#49), and percent-encodes non-ASCII
+  credentials as UTF-8.
+- ``from_iri()`` no longer escapes reserved characters such as ``+``, ``/``,
+  ``:`` and ``?``, which changed the meaning of URLs (e.g. ``q=a+b`` became
+  ``q=a%2Bb``). Characters which are not allowed in URLs, such as spaces,
+  are still escaped.
+- ``with_fragment()`` no longer escapes ``/`` and ``?``.
+- ``with_username()``, ``with_password()`` and ``with_auth()`` escape
+  ``@``, ``:`` and the other netloc delimiters, so they can no longer change
+  the hostname of a URL.
+- Fix crashes when modifying a netloc with no hostname, and when inspecting
+  an empty path.
+- Passing ``None`` inside a list value to ``add_query_param()`` adds a
+  bare parameter, as a plain ``None`` value does.
 
 (Un)license
 -----------
@@ -62,17 +110,10 @@ API documentation and Sphinx setup.
 .. |PyPI| image:: https://img.shields.io/pypi/v/URLObject.svg?style=plastic
    :target: PyPI_
 
-.. |Build Status| image:: https://img.shields.io/travis/zacharyvoase/urlobject/master.svg?style=plastic
-   :target: Travis_
-
-.. |Coverage Report| image:: https://img.shields.io/codecov/c/github/zacharyvoase/urlobject/master.svg?style=plastic
-   :target: CodeCov_
+.. |Build Status| image:: https://github.com/zacharyvoase/urlobject/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/zacharyvoase/urlobject/actions/workflows/test.yml
 
 .. |Python Versions| image:: https://img.shields.io/pypi/pyversions/urlobject.svg?style=plastic
    :target: PyPI_
 
-.. _PyPI: https://pypi.python.org/pypi/URLObject
-
-.. _Travis: http://travis-ci.org/zacharyvoase/urlobject?branch=master
-
-.. _CodeCov: https://codecov.io/gh/zacharyvoase/urlobject/branch/master
+.. _PyPI: https://pypi.org/project/URLObject/
